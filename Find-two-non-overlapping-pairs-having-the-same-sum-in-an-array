@@ -1,0 +1,76 @@
+//Find two non-overlapping pairs having the same sum in an array
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_PAIRS 100
+#define MAX_SUMS 1000
+
+// Structure to store a pair of indices
+typedef struct {
+    int first;
+    int second;
+} Pair;
+
+// Structure to store a list of pairs for each sum
+typedef struct {
+    int sum;
+    Pair pairs[MAX_PAIRS];
+    int count;
+} SumMap;
+
+void findPairs(int nums[], int n) {
+    SumMap map[MAX_SUMS];
+    int mapCount = 0;
+
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = i + 1; j < n; j++) {
+            int sum = nums[i] + nums[j];
+
+            // Check if this sum already exists in our map
+            int found = 0;
+            for (int k = 0; k < mapCount; k++) {
+                if (map[k].sum == sum) {
+                    // Check for non-overlapping pairs
+                    for (int p = 0; p < map[k].count; p++) {
+                        int m = map[k].pairs[p].first;
+                        int n1 = map[k].pairs[p].second;
+                        if ((m != i && m != j) && (n1 != i && n1 != j)) {
+                            printf("First Pair: (%d, %d)\n", nums[i], nums[j]);
+                            printf("Second Pair: (%d, %d)\n", nums[m], nums[n1]);
+                            return;
+                        }
+                    }
+                    // Add new pair to existing sum entry
+                    if (map[k].count < MAX_PAIRS) {
+                        map[k].pairs[map[k].count].first = i;
+                        map[k].pairs[map[k].count].second = j;
+                        map[k].count++;
+                    }
+                    found = 1;
+                    break;
+                }
+            }
+
+            // If sum not found, create new entry
+            if (!found && mapCount < MAX_SUMS) {
+                map[mapCount].sum = sum;
+                map[mapCount].pairs[0].first = i;
+                map[mapCount].pairs[0].second = j;
+                map[mapCount].count = 1;
+                mapCount++;
+            }
+        }
+    }
+
+    printf("No non-overlapping pairs present\n");
+}
+
+int main() {
+    int nums[] = {3, 4, 7, 3, 4};
+    int n = sizeof(nums) / sizeof(nums[0]);
+
+    findPairs(nums, n);
+
+    return 0;
+}
